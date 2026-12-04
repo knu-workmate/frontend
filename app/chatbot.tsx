@@ -333,6 +333,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   bubble: {
+    flexShrink: 1, // 웹에서 긴 텍스트가 말풍선 안에서 줄바꿈되도록
     paddingHorizontal: 15,
     paddingVertical: 12,
     borderRadius: 20,

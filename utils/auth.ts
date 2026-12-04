@@ -1,6 +1,7 @@
+import { isDemoEmail } from '../constants/config';
 import { apiRequest, publicRequest } from './api';
 import { registerForPushNotificationsAsync } from './registerForPushNotifications';
-import { saveAccessToken } from './tokenStorage';
+import { saveAccessToken, setDemoSession } from './tokenStorage';
 
 export type PostLoginRoute = '/(tabs)' | '/workplace-create' | '/workplace-join';
 
@@ -16,6 +17,7 @@ export async function loginWithCredentials(
   });
 
   await saveAccessToken(result.accessToken);
+  await setDemoSession(isDemoEmail(email));
   console.log('로그인 성공, 토큰 저장 완료');
 
   try {

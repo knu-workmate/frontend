@@ -24,3 +24,12 @@ export const DEMO_ACCOUNTS = {
     password: process.env.EXPO_PUBLIC_DEMO_STAFF_PASSWORD ?? '',
   },
 };
+
+// 체험 계정 이메일인지 확인 (값이 비어 있으면 항상 false)
+export const isDemoEmail = (email: string) => {
+  const target = email.trim().toLowerCase();
+  return (
+    !!target &&
+    Object.values(DEMO_ACCOUNTS).some((account) => account.email.trim().toLowerCase() === target)
+  );
+};

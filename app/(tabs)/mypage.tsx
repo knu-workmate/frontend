@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiRequest } from '../../utils/api';
-import { deleteAccessToken } from '../../utils/tokenStorage';
+import { deleteAccessToken, isDemoSession } from '../../utils/tokenStorage';
 
 const MAIN_COLOR = '#2140DC';
 const MAIN_LIGHT_COLOR = '#EEF1FF';
@@ -511,7 +511,11 @@ export default function MyPageScreen() {
     ]);
   };
 
-  const handleLeaveWorkplace = () => {
+  const handleLeaveWorkplace = async () => {
+    if (await isDemoSession()) {
+      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장 탈퇴할 수 없어요.');
+      return;
+    }
     Alert.alert(
       '사업장 탈퇴',
       '현재 참여 중인 사업장에서 탈퇴하시겠어요?\n계정은 삭제되지 않습니다.',
@@ -548,7 +552,11 @@ export default function MyPageScreen() {
     );
   };
 
-  const handleDeleteWorkplace = () => {
+  const handleDeleteWorkplace = async () => {
+    if (await isDemoSession()) {
+      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장 삭제할 수 없어요.');
+      return;
+    }
     Alert.alert(
       '사업장 삭제',
       '사업장을 삭제하면 사업장 정보와 소속 직원 정보가 삭제될 수 있습니다.\n계정은 삭제되지 않습니다.\n정말 삭제하시겠어요?',
@@ -585,7 +593,11 @@ export default function MyPageScreen() {
     );
   };
 
-  const handleWithdrawAccount = () => {
+  const handleWithdrawAccount = async () => {
+    if (await isDemoSession()) {
+      Alert.alert('체험 계정 안내', '체험 계정에서는 회원탈퇴할 수 없어요.');
+      return;
+    }
     Alert.alert(
       '회원탈퇴',
       '회원탈퇴 시 계정이 완전히 삭제됩니다.\n소속된 사업장 정보도 함께 삭제되거나 사업장에서 퇴장 처리됩니다.\n정말 탈퇴하시겠어요?',

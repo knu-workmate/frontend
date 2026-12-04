@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,10 +11,31 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DEMO_ACCOUNTS, IS_DEMO } from '../constants/config';
+import { loginWithCredentials } from '../utils/auth';
 
 export default function RoleSelectScreen() {
   const router = useRouter();
   const [selected, setSelected] = useState<'owner' | 'worker' | null>(null);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  // 데모 모드: 체험 계정으로 기존 로그인 로직 호출
+  const handleDemoLogin = async (role: 'owner' | 'worker') => {
+    const { email, password } = DEMO_ACCOUNTS[role];
+    setDemoLoading(true);
+    try {
+      const nextRoute = await loginWithCredentials(email, password, role);
+      router.replace(nextRoute);
+    } catch (error: any) {
+      console.log('체험 로그인 실패:', error?.message || error);
+      Alert.alert('체험 로그인 실패', '잠시 후 다시 시도해주세요.');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
+  const showOwnerDemo = IS_DEMO && !!DEMO_ACCOUNTS.owner.email && !!DEMO_ACCOUNTS.owner.password;
+  const showWorkerDemo = IS_DEMO && !!DEMO_ACCOUNTS.worker.email && !!DEMO_ACCOUNTS.worker.password;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -81,6 +104,39 @@ export default function RoleSelectScreen() {
         >
           <Text style={styles.nextBtnText}>다음</Text>
         </TouchableOpacity>
+
+        {(showOwnerDemo || showWorkerDemo) && (
+          <View style={styles.demoRow}>
+            {showOwnerDemo && (
+              <TouchableOpacity
+                style={styles.demoBtn}
+                disabled={demoLoading}
+                activeOpacity={0.8}
+                onPress={() => handleDemoLogin('owner')}
+              >
+                {demoLoading ? (
+                  <ActivityIndicator color="#2140DC" />
+                ) : (
+                  <Text style={styles.demoBtnText}>사장님으로 체험</Text>
+                )}
+              </TouchableOpacity>
+            )}
+            {showWorkerDemo && (
+              <TouchableOpacity
+                style={styles.demoBtn}
+                disabled={demoLoading}
+                activeOpacity={0.8}
+                onPress={() => handleDemoLogin('worker')}
+              >
+                {demoLoading ? (
+                  <ActivityIndicator color="#2140DC" />
+                ) : (
+                  <Text style={styles.demoBtnText}>알바생으로 체험</Text>
+                )}
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -187,6 +243,29 @@ const styles = StyleSheet.create({
   nextBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  demoRow: {
+    width: '100%',
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 12,
+  },
+
+  demoBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: '#2140DC',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  demoBtnText: {
+    color: '#2140DC',
+    fontSize: 14,
     fontWeight: 'bold',
   },
 });

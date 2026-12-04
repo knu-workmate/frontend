@@ -10,9 +10,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { apiRequest, publicRequest } from '../utils/api';
-import { registerForPushNotificationsAsync } from '../utils/registerForPushNotifications';
-import { saveAccessToken } from '../utils/tokenStorage';
+import { loginWithCredentials } from '../utils/auth';
 
 function getLoginErrorMessage(error: any) {
   const message = String(error?.message || error || '');
@@ -63,48 +61,8 @@ export default function LoginScreen() {
     setLoading(true);
 
     try {
-      const result = await publicRequest('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: email.trim(),
-          password: password,
-        }),
-      });
-
-      await saveAccessToken(result.accessToken);
-      console.log('로그인 성공, 토큰 저장 완료');
-
-      try {
-        await registerForPushNotificationsAsync();
-        console.log('로그인 직후 Expo Push Token 등록 시도 완료');
-      } catch (pushError: any) {
-        console.log(
-          '로그인은 성공했지만 Expo Push Token 등록 실패:',
-          pushError?.message || pushError
-        );
-      }
-
-      try {
-        const workplaceInfo = await apiRequest('/workplace/info');
-
-        if (
-          workplaceInfo?.id ||
-          workplaceInfo?.workplaceId ||
-          workplaceInfo?.name ||
-          workplaceInfo?.workplaceName
-        ) {
-          router.replace('/(tabs)');
-          return;
-        }
-      } catch (error: any) {
-        console.log('사업장 정보 없음:', error?.message || error);
-      }
-
-      if (role === 'owner') {
-        router.replace('/workplace-create');
-      } else {
-        router.replace('/workplace-join');
-      }
+      const nextRoute = await loginWithCredentials(email.trim(), password, role);
+      router.replace(nextRoute);
     } catch (error: any) {
       const loginErrorMessage = getLoginErrorMessage(error);
 

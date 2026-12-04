@@ -6,6 +6,9 @@ import { apiRequest } from './api';
 
 
 export async function registerForPushNotificationsAsync() {
+  // 웹은 Expo Push Token을 지원하지 않으므로 건너뜀
+  if (Platform.OS === 'web') return null;
+
   try {
     if (!Device.isDevice) {
       console.log('푸시 알림은 실제 기기에서만 테스트할 수 있습니다.');

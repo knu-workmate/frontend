@@ -168,6 +168,8 @@ export default function NotificationScreen() {
   );
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
+
     const receivedSubscription =
       Notifications.addNotificationReceivedListener(() => {
         console.log('푸시 알림 수신됨 → 알림 목록 새로고침');

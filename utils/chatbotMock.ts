@@ -104,7 +104,7 @@ const RULES: { keywords: string[]; response: MockResponse }[] = [
 
 const FALLBACK: MockResponse = {
   answer:
-    '죄송해요, 질문과 관련된 매뉴얼을 찾지 못했어요. 마감, 청소, 오픈, 재고, 대타·근무 같은 키워드로 다시 물어봐 주세요!',
+    '죄송해요, 현재 체험 버전에서는 이 질문에 대한 답변을 지원하지 않아요. 마감, 청소, 오픈, 재고, 대타·근무 같은 주제로 물어봐 주세요!',
   references: [],
 };
 

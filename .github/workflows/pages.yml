@@ -1,0 +1,58 @@
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [demo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Export web build
+        run: npx expo export -p web
+        env:
+          EXPO_PUBLIC_DEMO: 'true'
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_DEMO_OWNER_EMAIL: ${{ vars.EXPO_PUBLIC_DEMO_OWNER_EMAIL }}
+          EXPO_PUBLIC_DEMO_OWNER_PASSWORD: ${{ vars.EXPO_PUBLIC_DEMO_OWNER_PASSWORD }}
+          EXPO_PUBLIC_DEMO_STAFF_EMAIL: ${{ vars.EXPO_PUBLIC_DEMO_STAFF_EMAIL }}
+          EXPO_PUBLIC_DEMO_STAFF_PASSWORD: ${{ vars.EXPO_PUBLIC_DEMO_STAFF_PASSWORD }}
+
+      # _expo 폴더가 Jekyll에 의해 무시되지 않게 하고, 새로고침/직접 접근 시 SPA로 동작하도록 404.html 생성
+      - name: Prepare Pages artifact
+        run: |
+          touch dist/.nojekyll
+          cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,7 @@
-# 📱 AlbaLog (알바로그)
+# 📱 WorkMate
 
 알바 근무를 기록하고 관리하는 React Native 앱입니다.
+Github 정적 배포 : https://knu-workmate.github.io/frontend/
 
 ---
 

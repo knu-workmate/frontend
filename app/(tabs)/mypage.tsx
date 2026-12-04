@@ -328,7 +328,11 @@ export default function MyPageScreen() {
     await loadWorkplaceInfo();
   };
 
-  const openPasswordModal = () => {
+  const openPasswordModal = async () => {
+    if (await isDemoSession()) {
+      Alert.alert('체험 계정 안내', '체험 계정에서는 비밀번호를 변경할 수 없어요.');
+      return;
+    }
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
@@ -454,7 +458,11 @@ export default function MyPageScreen() {
     }
   };
 
-  const removeStaff = (staff: WorkplaceUser) => {
+  const removeStaff = async (staff: WorkplaceUser) => {
+    if (await isDemoSession()) {
+      Alert.alert('체험 계정 안내', '체험 계정에서는 직원을 퇴장할 수 없어요.');
+      return;
+    }
     if (!isBoss) {
       Alert.alert('권한 없음', '직원 퇴장은 사장님만 가능합니다.');
       return;

@@ -14,9 +14,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { IS_DEMO, apiUrl } from '../constants/config';
+import { getMockChatResponse } from '../utils/chatbotMock';
 import { getAccessToken } from '../utils/tokenStorage'; // ✅ 경로는 프로젝트 구조에 맞게 수정해주세요
 
-const BASE_URL = 'http://douzonesumin.kro.kr:8082'; // 프로덕션 서버
 const TOP_K = 3; // 유사도 높은 매뉴얼 몇 개를 참고할지 (백엔드 공지 참고)
 
 const WORKY_LOGO = require('../assets/images/worky_logo.png');
@@ -42,9 +43,12 @@ async function askChatbot(question: string): Promise<{
   answer: string;
   references: ManualReference[];
 }> {
+  // 데모 모드: 실제 API 대신 목업 응답 사용
+  if (IS_DEMO) return getMockChatResponse(question);
+
   const token = await getAccessToken();
 
-  const response = await fetch(`${BASE_URL}/api/qa/ask`, {
+  const response = await fetch(apiUrl('/api/qa/ask'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -1,6 +1,5 @@
+import { apiUrl } from '../constants/config';
 import { getAccessToken } from './tokenStorage';
-
-const BASE_URL = 'http://douzonesumin.kro.kr:8082';
 
 // 응답 처리 공통 함수
 const handleResponse = async (response: Response) => {
@@ -18,7 +17,7 @@ export const publicRequest = async (
   endpoint: string,
   options: RequestInit = {}
 ) => {
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const response = await fetch(apiUrl(endpoint), {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -37,7 +36,7 @@ export const apiRequest = async (
 ) => {
   const accessToken = await getAccessToken();
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const response = await fetch(apiUrl(endpoint), {
     ...options,
     headers: {
       'Content-Type': 'application/json',

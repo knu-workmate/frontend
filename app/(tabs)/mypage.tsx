@@ -381,6 +381,11 @@ export default function MyPageScreen() {
   };
 
   const saveWorkplaceName = async () => {
+    if (await isDemoSession()) {
+      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장 정보를 변경할 수 없어요.');
+      return;
+    }
+
     if (!tempWorkplaceName.trim()) {
       Alert.alert('알림', '사업장 이름을 입력해주세요.');
       return;
@@ -521,7 +526,7 @@ export default function MyPageScreen() {
 
   const handleLeaveWorkplace = async () => {
     if (await isDemoSession()) {
-      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장 탈퇴할 수 없어요.');
+      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장에서 탈퇴할 수 없어요.');
       return;
     }
     Alert.alert(
@@ -562,7 +567,7 @@ export default function MyPageScreen() {
 
   const handleDeleteWorkplace = async () => {
     if (await isDemoSession()) {
-      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장 삭제할 수 없어요.');
+      Alert.alert('체험 계정 안내', '체험 계정에서는 사업장을 삭제할 수 없어요.');
       return;
     }
     Alert.alert(
@@ -603,7 +608,7 @@ export default function MyPageScreen() {
 
   const handleWithdrawAccount = async () => {
     if (await isDemoSession()) {
-      Alert.alert('체험 계정 안내', '체험 계정에서는 회원탈퇴할 수 없어요.');
+      Alert.alert('체험 계정 안내', '체험 계정에서는 회원탈퇴를 할 수 없어요.');
       return;
     }
     Alert.alert(
